@@ -1,0 +1,238 @@
+/* content.css - Drag Translator Popover */
+
+#drag-translator-popover {
+  all: initial;
+
+  position: absolute;
+  z-index: 2147483647;
+  width: 340px;
+  font-family: -apple-system, "Segoe UI", "Noto Sans KR", sans-serif;
+
+  background: #0f0f0f;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.4),
+    0 20px 40px -8px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+
+  opacity: 0;
+  transform: translateY(-6px) scale(0.97);
+  pointer-events: none;
+  transition:
+    opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+
+  overflow: hidden;
+}
+
+#drag-translator-popover.dt-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+/* ── Header ── */
+.dt-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.dt-icon {
+  font-size: 12px;
+  color: #666;
+  line-height: 1;
+  transition: color 0.2s;
+}
+
+.dt-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: #555;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* loading spin */
+#drag-translator-popover.dt-loading .dt-icon {
+  color: #4a9eff;
+  animation: dt-spin 1s linear infinite;
+}
+#drag-translator-popover.dt-loading .dt-label {
+  color: #4a9eff;
+}
+
+/* done */
+#drag-translator-popover.dt-done .dt-icon {
+  color: #22c55e;
+}
+#drag-translator-popover.dt-done .dt-label {
+  color: #22c55e;
+}
+
+/* error */
+#drag-translator-popover.dt-error .dt-icon {
+  color: #ef4444;
+}
+#drag-translator-popover.dt-error .dt-label {
+  color: #ef4444;
+}
+
+@keyframes dt-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ── Body ── */
+.dt-body {
+  padding: 8px 0;
+  max-height: 280px;
+  overflow-y: auto;
+}
+.dt-body::-webkit-scrollbar { width: 4px; }
+.dt-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+.dt-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 6px 14px;
+  min-height: 28px;
+}
+
+/* ── 🔊 TTS 버튼 ── */
+.dt-tts {
+  all: unset;
+  cursor: pointer;
+  font-size: 13px;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  flex-shrink: 0;
+  opacity: 0.55;
+  margin-top: 1px;
+  transition: background 0.15s, opacity 0.15s, color 0.15s;
+  color: #aaa;
+  line-height: 1;
+}
+.dt-tts:hover {
+  background: rgba(255, 255, 255, 0.08);
+  opacity: 1;
+}
+.dt-tts.dt-tts-loading {
+  opacity: 1;
+  color: #4a9eff;
+  animation: dt-spin 1s linear infinite;
+}
+.dt-tts.dt-tts-playing {
+  opacity: 1;
+  color: #4a9eff;
+  background: rgba(74, 158, 255, 0.1);
+}
+.dt-tts-sm {
+  font-size: 11px;
+  width: 18px;
+  height: 18px;
+  margin-top: 0;
+}
+
+.dt-lang {
+  flex-shrink: 0;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #3b3b3b;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 4px;
+  padding: 2px 5px;
+  margin-top: 1px;
+  line-height: 1.4;
+}
+
+/* 언어별 색상은 content.js에서 인라인으로 적용 */
+
+.dt-text {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #e0e0e0;
+  word-break: break-word;
+  flex: 1;
+}
+
+/* loading skeleton */
+#drag-translator-popover.dt-loading .dt-text {
+  color: transparent;
+  background: linear-gradient(
+    90deg,
+    rgba(255,255,255,0.04) 25%,
+    rgba(255,255,255,0.1) 50%,
+    rgba(255,255,255,0.04) 75%
+  );
+  background-size: 200% 100%;
+  border-radius: 4px;
+  min-width: 160px;
+  min-height: 14px;
+  animation: dt-shimmer 1.4s ease-in-out infinite;
+}
+
+/* 모든 언어 행에 동일한 스켈레톤 적용 */
+#drag-translator-popover.dt-loading .dt-row:nth-child(odd) .dt-text { min-width: 200px; }
+#drag-translator-popover.dt-loading .dt-row:nth-child(even) .dt-text { min-width: 180px; }
+
+@keyframes dt-shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+
+.dt-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.05);
+  margin: 4px 14px;
+}
+
+/* ── Footer ── */
+.dt-footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.dt-source {
+  flex: 1;
+  font-size: 10px;
+  color: #333;
+  font-style: italic;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── 닫기 버튼 ── */
+.dt-close {
+  all: unset;
+  margin-left: auto;
+  cursor: pointer;
+  font-size: 11px;
+  color: #444;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: background 0.15s, color 0.15s;
+  flex-shrink: 0;
+}
+.dt-close:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ccc;
+}

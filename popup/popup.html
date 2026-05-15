@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drag Translator 설정</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      width: 340px;
+      font-family: -apple-system, "Segoe UI", "Noto Sans KR", sans-serif;
+      background: #0a0a0a;
+      color: #e0e0e0;
+      padding: 20px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .logo {
+      font-size: 22px;
+    }
+
+    .title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .subtitle {
+      font-size: 11px;
+      color: #555;
+      margin-top: 1px;
+    }
+
+    .section {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #444;
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: #888;
+      margin-bottom: 6px;
+    }
+
+    input[type="password"],
+    input[type="text"] {
+      width: 100%;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 7px;
+      padding: 9px 12px;
+      font-size: 13px;
+      color: #e0e0e0;
+      outline: none;
+      font-family: "SF Mono", "Fira Code", monospace;
+      letter-spacing: 0.03em;
+      transition: border-color 0.15s;
+    }
+
+    input:focus {
+      border-color: rgba(74, 158, 255, 0.5);
+      background: rgba(74, 158, 255, 0.04);
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .toggle-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #444;
+      cursor: pointer;
+      font-size: 14px;
+      padding: 2px;
+      transition: color 0.15s;
+    }
+    .toggle-btn:hover { color: #888; }
+
+    .save-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #1d4ed8, #4a9eff);
+      border: none;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+      margin-top: 10px;
+    }
+    .save-btn:hover  { opacity: 0.9; }
+    .save-btn:active { transform: scale(0.98); }
+    .save-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .status {
+      font-size: 12px;
+      text-align: center;
+      margin-top: 8px;
+      min-height: 16px;
+      transition: opacity 0.3s;
+    }
+    .status.success { color: #22c55e; }
+    .status.error   { color: #ef4444; }
+
+    .help-link {
+      display: block;
+      font-size: 11px;
+      color: #444;
+      text-decoration: none;
+      margin-top: 8px;
+      text-align: center;
+      transition: color 0.15s;
+    }
+    .help-link:hover { color: #4a9eff; }
+
+    /* ── 언어 선택 칩 ── */
+    .lang-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .lang-chip {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      font-size: 12px;
+      color: #666;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .lang-chip:hover {
+      border-color: rgba(74,158,255,0.3);
+      color: #aaa;
+    }
+    .lang-chip.selected {
+      background: rgba(74,158,255,0.12);
+      border-color: rgba(74,158,255,0.4);
+      color: #4a9eff;
+    }
+    .lang-chip input { display: none; }
+    .lang-hint {
+      font-size: 11px;
+      color: #444;
+      margin-top: 8px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+    }
+    .info-key   { color: #444; }
+    .info-value { color: #888; }
+    .badge {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(34,197,94,0.1);
+      border: 1px solid rgba(34,197,94,0.2);
+      color: #22c55e;
+    }
+
+    /* ── TTS 한도 입력 ── */
+    .tts-limit-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .tts-limit-row label { margin: 0; flex: 1; }
+    .tts-limit-row input[type="number"] {
+      width: 80px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+    .tts-usage-bar {
+      margin-top: 10px;
+      height: 4px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .tts-usage-bar > div {
+      height: 100%;
+      background: linear-gradient(90deg, #4a9eff, #1d4ed8);
+      transition: width 0.3s;
+      border-radius: 2px;
+    }
+    .tts-usage-bar.over > div {
+      background: linear-gradient(90deg, #ef4444, #b91c1c);
+    }
+    .tts-usage-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #666;
+      margin-top: 6px;
+    }
+    .tts-usage-text .over { color: #ef4444; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="logo">🌐</div>
+    <div>
+      <div class="title">Drag Translator</div>
+      <div class="subtitle">텍스트를 드래그해서 즉시 번역</div>
+    </div>
+  </div>
+
+  <!-- API Key 설정 -->
+  <div class="section">
+    <div class="section-title">Gemini API Key</div>
+    <label>Google AI Studio에서 발급한 키를 입력하세요</label>
+    <div class="input-wrap">
+      <input type="password" id="apiKeyInput" placeholder="AIza..." autocomplete="off" />
+      <button class="toggle-btn" id="toggleBtn" title="보기/숨기기">👁</button>
+    </div>
+    <button class="save-btn" id="saveBtn">저장</button>
+    <div class="status" id="status"></div>
+    <a class="help-link" href="https://aistudio.google.com/app/apikey" target="_blank">
+      → Google AI Studio에서 무료 API 키 발급받기
+    </a>
+  </div>
+
+  <!-- 번역 언어 선택 -->
+  <div class="section">
+    <div class="section-title">번역 언어</div>
+    <label>번역할 언어를 선택하세요 (최소 1개)</label>
+    <div class="lang-grid" id="langGrid"></div>
+    <div class="lang-hint">* Cmd/Ctrl + 드래그로 번역이 실행됩니다</div>
+  </div>
+
+  <!-- TTS (음성 읽기) 설정 -->
+  <div class="section">
+    <div class="section-title">🔊 음성 읽기 (TTS)</div>
+    <label>엔진 선택</label>
+    <div class="lang-grid" id="ttsEngineGrid"></div>
+
+    <div class="tts-limit-row">
+      <label>월 Gemini 한도 (0 = 무제한)</label>
+      <input type="number" id="ttsLimitInput" min="0" max="10000" step="10" />
+    </div>
+
+    <div class="tts-usage-bar" id="ttsUsageBar"><div style="width:0%"></div></div>
+    <div class="tts-usage-text">
+      <span id="ttsUsageText">이번 달 사용: 0회</span>
+      <span id="ttsUsageMonth">—</span>
+    </div>
+  </div>
+
+  <!-- 모델 정보 -->
+  <div class="section">
+    <div class="section-title">모델 정보</div>
+    <div class="info-row" style="margin-bottom:6px">
+      <span class="info-key">사용 모델</span>
+      <span class="info-value">gemini-2.5-flash <span class="badge">FREE</span></span>
+      </div>
+      <div class="info-row" style="margin-bottom:6px">
+        <span class="info-key">무료 할당량 확인</span>
+        <span class="info-value"><a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:#4a9eff;text-decoration:none;">AI Studio →</a></span>
+    </div>
+    <div class="info-row" style="margin-bottom:6px">
+      <span class="info-key">무료 한도</span>
+      <span class="info-value">10 RPM · 500 RPD (무료 공식 지원)</span>
+    </div>
+    <div class="info-row">
+      <span class="info-key">지원 언어</span>
+      <span class="info-value">선택한 언어로 동시 번역</span>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
